@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: central-autorizacoes-lagoa
+    runtime: python
+    plan: free
+    region: virginia
+    buildCommand: pip install -r requirements.txt && python test_fluxo.py
+    startCommand: python server.py --host 0.0.0.0
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DATABASE_URL
+        fromDatabase:
+          name: central-autorizacoes-lagoa-db
+          property: connectionString
+      - key: LAGOA_SECURE_COOKIE
+        value: "1"
+      - key: LAGOA_MANAGER_USER
+        value: gestor
+      - key: LAGOA_MANAGER_NAME
+        value: Gestor Lagoa
+      - key: LAGOA_MANAGER_PASSWORD
+        generateValue: true
