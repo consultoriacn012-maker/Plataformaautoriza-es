@@ -4,6 +4,8 @@ with tempfile.TemporaryDirectory() as d:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0)); port=sock.getsockname()[1]
     env={**os.environ,'LAGOA_DB':d+'/test.sqlite3','LAGOA_MANAGER_PASSWORD':'teste-local-987654','LAGOA_MANAGER_USER':'gestor','LAGOA_SECURE_COOKIE':'0','DATABASE_URL':''}; env.pop('RENDER',None)
+    for key in list(env):
+        if key.startswith('LAGOA_BOOTSTRAP_ADMIN_'): env.pop(key)
     p=subprocess.Popen([sys.executable,'server.py','--host','127.0.0.1','--port',str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     base=f'http://127.0.0.1:{port}'
     def client(): return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
