@@ -200,6 +200,18 @@ def main():
             username=os.getenv('LAGOA_MANAGER_USER','gestor'); pw=os.getenv('LAGOA_MANAGER_PASSWORD',''); name=os.getenv('LAGOA_MANAGER_NAME','Gestor Lagoa')
             if len(pw)<12 or not re.fullmatch(r'[a-zA-Z0-9._-]{3,50}',username): sys.exit('Configure LAGOA_MANAGER_PASSWORD (mínimo 12 caracteres) ou execute --init-manager.')
             c.execute('INSERT INTO users(name,username,password_hash,role) VALUES(?,?,?,?)',(name,username,password_hash(pw),'manager'))
+        extra=os.getenv('LAGOA_BOOTSTRAP_ADMIN_USER','').strip().lower()
+        if extra:
+            extra_pw=os.getenv('LAGOA_BOOTSTRAP_ADMIN_PASSWORD','')
+            extra_name=os.getenv('LAGOA_BOOTSTRAP_ADMIN_NAME','').strip()
+            if len(extra_pw)<12 or not extra_name or not re.fullmatch(r'[a-zA-Z0-9._-]{3,50}',extra):
+                sys.exit('Configuração de administrador adicional inválida.')
+            existing=c.execute('SELECT role,active FROM users WHERE lower(username)=lower(?)',(extra,)).fetchone()
+            if not existing:
+                c.execute('INSERT INTO users(name,username,password_hash,role) VALUES(?,?,?,?)',(extra_name,extra,password_hash(extra_pw),'manager'))
+                print('Administrador adicional criado.',flush=True)
+            else:
+                print('Usuário adicional já existente; credenciais e permissões preservadas.',flush=True)
     with ThreadingHTTPServer((args.host,args.port),Handler) as server:
         print(f'Central Lagoa em http://{args.host}:{args.port}',flush=True); server.serve_forever()
 if __name__=='__main__': main()
